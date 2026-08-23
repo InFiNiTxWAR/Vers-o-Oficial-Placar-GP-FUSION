@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projeto Fusion Jiu Jitsu — Placar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#090909;color:#fff;min-height:100vh}
+:root{--red:#c51622;--gold:#d8aa3d;--panel:#151515;--line:#343434}
+.top{height:72px;border-bottom:2px solid var(--red);display:flex;align-items:center;justify-content:space-between;padding:8px 24px;background:#050505}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:54px;height:54px;border-radius:50%;object-fit:contain;background:#fff}
+.brand b{font-size:20px;letter-spacing:1px}.brand span{display:block;color:#aaa;font-size:11px;margin-top:3px}
+.mode{padding:10px 15px;border:1px solid #555;border-radius:8px;background:#111;color:#fff;cursor:pointer;font-size:16px}
+.mode:hover{background:#222;border-color:var(--gold)}
+.main{max-width:1250px;margin:auto;padding:24px}
+.setup{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:20px}
+.setup-grid{display:grid;grid-template-columns:1fr 180px 160px;gap:12px;align-items:center}
+select{width:100%;padding:13px;border-radius:8px;border:1px solid #444;background:#080808;color:#fff;font-size:15px;cursor:pointer}
+select:hover{border-color:var(--gold)}
+button{border:0;border-radius:8px;padding:12px 15px;font-weight:bold;cursor:pointer;transition:all 0.3s}
+.primary{background:var(--red);color:#fff}.primary:hover{background:#a0121c;transform:scale(1.02)}
+.gold{background:var(--gold);color:#111}.gold:hover{background:#c49a2e;transform:scale(1.02)}
+.dark{background:#262626;color:#fff;border:1px solid #444}.dark:hover{background:#333;border-color:#666}
+.board{display:grid;grid-template-columns:1fr 260px 1fr;gap:16px;align-items:stretch}
+.fighter{background:var(--panel);border:2px solid #333;border-radius:14px;padding:20px;text-align:center}
+.fighter.red{border-color:#7e1720}.fighter.blue{border-color:#263c73}
+.name{font-size:22px;font-weight:800;letter-spacing:.5px;min-height:28px;color:#888}
+.score{font-size:112px;font-weight:900;line-height:1;margin:12px 0}
+.fighter.red .score{color:#ff4444}
+.fighter.blue .score{color:#4488ff}
+.stats{display:flex;justify-content:center;gap:18px;margin-bottom:18px}.stat b{font-size:30px;display:block}.stat small{color:#aaa}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{font-size:13px;background:#242424;color:#fff;border:1px solid #444;transition:all 0.2s}.actions button:hover{background:#333;border-color:var(--gold);transform:scale(1.02)}
+.actions .van{border-color:var(--gold);color:var(--gold)}.actions .van:hover{background:#2a2410}
+.actions .pen{border-color:var(--red);color:#ff6972}.actions .pen:hover{background:#2a1012}
+.center{background:#111;border:1px solid #333;border-radius:14px;padding:18px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.timer{font-variant-numeric:tabular-nums;font-size:65px;font-weight:900;margin:12px 0;color:var(--gold)}
+.status{color:#aaa;font-size:12px;text-transform:uppercase;letter-spacing:2px}
+.center button{margin:5px 0}
+.history{margin-top:16px;background:#111;border:1px solid #333;border-radius:14px;padding:16px}.history h3{margin:0 0 10px;color:var(--gold)}
+.log{max-height:170px;overflow:auto;color:#ccc;font-size:14px}.log div{padding:7px;border-bottom:1px solid #222}
+.log div:first-child{color:var(--gold);font-weight:bold}
+
+/* MODO TV - OTIMIZADO PARA HDMI */
+.tv{display:none;position:fixed;inset:0;background:#000;z-index:9999;padding:3vh 4vw}
+.tv .tv-title{text-align:center;color:#d8aa3d;letter-spacing:6px;font-weight:bold;font-size:2.2vw;text-shadow:0 0 20px rgba(216,170,61,0.3)}
+.tv-grid{height:78vh;display:grid;grid-template-columns:1fr 1fr;gap:2vw;align-items:center;margin-top:1vh}
+.tv-fighter{text-align:center;padding:2vw;background:rgba(255,255,255,0.03);border-radius:20px;border:1px solid rgba(255,255,255,0.05)}
+.tv-fighter.red-border{border-color:rgba(197,22,34,0.3)}
+.tv-fighter.blue-border{border-color:rgba(38,60,115,0.3)}
+.tv-name{font-size:3.8vw;font-weight:900;color:#ccc;letter-spacing:2px;text-transform:uppercase}
+.tv-score{font-size:14vw;font-weight:900;line-height:1.1;margin:1vh 0;text-shadow:0 0 40px rgba(255,255,255,0.1)}
+.tv-fighter.red-border .tv-score{color:#ff4444}
+.tv-fighter.blue-border .tv-score{color:#4488ff}
+.tv-stats{font-size:2vw;color:#aaa;letter-spacing:2px}
+.tv-stats span{font-weight:bold;color:#fff;font-size:2.2vw}
+.tv-timer{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:7vw;font-weight:900;color:#d8aa3d;text-shadow:0 0 60px rgba(216,170,61,0.3);background:rgba(0,0,0,0.8);padding:1vh 3vw;border-radius:15px;border:2px solid rgba(216,170,61,0.2)}
+.tv-status{position:absolute;bottom:4vh;left:50%;transform:translateX(-50%);color:#666;font-size:1.5vw;letter-spacing:4px;text-transform:uppercase;font-weight:bold}
+.close-tv{position:absolute;right:30px;top:25px;padding:12px 25px;font-size:16px;background:rgba(255,255,255,0.05);border:1px solid #444;color:#aaa;border-radius:10px;cursor:pointer;transition:all 0.3s}
+.close-tv:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:20}.modal-box{background:#171717;border:1px solid #444;border-radius:14px;padding:24px;max-width:420px;width:90%;text-align:center}
+.modal-box h2{color:var(--gold)}.modal-box button{margin-top:15px}
+@media(max-width:900px){.setup-grid{grid-template-columns:1fr 1fr}.board{grid-template-columns:1fr}.center{order:-1}.score{font-size:85px}}
+@media(max-width:600px){.tv-grid{grid-template-columns:1fr;gap:1vh}.tv-name{font-size:6vw}.tv-score{font-size:20vw}.tv-timer{font-size:12vw;padding:0.5vh 5vw;top:45%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img class="logo" id="logo" src="logo-fusion.png" alt="Projeto Fusion" onerror="this.style.display='none'">
+    <div><b>PROJETO FUSION</b><span>JIU JITSU • SISTEMA DE PLACAR</span></div>
+  </div>
+  <button class="mode" onclick="openTV()">📺 MODO TV (HDMI)</button>
+</header>
+
+<main class="main">
+<section class="setup">
+  <div class="setup-grid">
+    <select id="duration">
+      <option value="60">1:00</option>
+      <option value="120">2:00</option>
+      <option value="180">3:00</option>
+      <option value="240">4:00</option>
+      <option value="300" selected>5:00</option>
+      <option value="360">6:00</option>
+      <option value="420">7:00</option>
+      <option value="480">8:00</option>
+      <option value="540">9:00</option>
+      <option value="600">10:00</option>
+      <option value="660">11:00</option>
+      <option value="720">12:00</option>
+      <option value="780">13:00</option>
+      <option value="840">14:00</option>
+      <option value="900">15:00</option>
+    </select>
+    <button class="primary" onclick="applySetup()">APLICAR</button>
+  </div>
+</section>
+
+<section class="board">
+  <article class="fighter red">
+    <div class="name" id="displayA">ATLETA A</div>
+    <div class="score" id="scoreA">0</div>
+    <div class="stats"><div class="stat"><b id="vanA">0</b><small>VANTAGEM</small></div><div class="stat"><b id="penA">0</b><small>PENALIDADE</small></div></div>
+    <div class="actions">
+      <button onclick="addPoints('A',2,'Queda / Joelho Barriga / Raspagem')">+2 QUEDA / JOELHO B. / RASPAGEM</button>
+      <button onclick="addPoints('A',3,'Passagem de guarda')">+3 PASSAGEM</button>
+      <button onclick="addPoints('A',4,'Montada')">+4 MONTADA</button>
+      <button onclick="addPoints('A',4,'Pegada pelas costas')">+4 COSTAS</button>
+      <button class="van" onclick="addAdv('A')">+ VANTAGEM</button>
+      <button class="pen" onclick="addPen('A')">+ PENALIDADE</button>
+    </div>
+  </article>
+
+  <section class="center">
+    <div class="status" id="status">PRONTO</div>
+    <div class="timer" id="timer">05:00</div>
+    <button class="primary" id="startBtn" onclick="toggleTimer()">▶ INICIAR</button>
+    <button class="dark" onclick="undo()">↩ DESFAZER</button>
+    <button class="dark" onclick="resetMatch()">⟳ NOVA LUTA</button>
+    <button class="gold" onclick="finishMatch()">🏆 FINALIZAR LUTA</button>
+  </section>
+
+  <article class="fighter blue">
+    <div class="name" id="displayB">ATLETA B</div>
+    <div class="score" id="scoreB">0</div>
+    <div class="stats"><div class="stat"><b id="vanB">0</b><small>VANTAGEM</small></div><div class="stat"><b id="penB">0</b><small>PENALIDADE</small></div></div>
+    <div class="actions">
+      <button onclick="addPoints('B',2,'Queda / Joelho Barriga / Raspagem')">+2 QUEDA / JOELHO B. / RASPAGEM</button>
+      <button onclick="addPoints('B',3,'Passagem de guarda')">+3 PASSAGEM</button>
+      <button onclick="addPoints('B',4,'Montada')">+4 MONTADA</button>
+      <button onclick="addPoints('B',4,'Pegada pelas costas')">+4 COSTAS</button>
+      <button class="van" onclick="addAdv('B')">+ VANTAGEM</button>
+      <button class="pen" onclick="addPen('B')">+ PENALIDADE</button>
+    </div>
+  </article>
+</section>
+
+<section class="history">
+<h3>📋 HISTÓRICO DA LUTA</h3>
+<div class="log" id="log"><div>Placar pronto para iniciar.</div></div>
+</section>
+</main>
+
+<!-- MODO TV - TELA CHEIA PARA HDMI -->
+<div class="tv" id="tv">
+  <button class="close-tv" onclick="closeTV()">✕ SAIR</button>
+  <div class="tv-title">PROJETO FUSION JIU JITSU</div>
+  <div class="tv-grid">
+    <div class="tv-fighter red-border">
+      <div class="tv-name" id="tvNameA">ATLETA A</div>
+      <div class="tv-score" id="tvScoreA">0</div>
+      <div class="tv-stats">VAN <span id="tvAdvA">0</span> • PEN <span id="tvPenA">0</span></div>
+    </div>
+    <div class="tv-fighter blue-border">
+      <div class="tv-name" id="tvNameB">ATLETA B</div>
+      <div class="tv-score" id="tvScoreB">0</div>
+      <div class="tv-stats">VAN <span id="tvAdvB">0</span> • PEN <span id="tvPenB">0</span></div>
+    </div>
+  </div>
+  <div class="tv-timer" id="tvTimer">05:00</div>
+  <div class="tv-status" id="tvStatus">PRONTO</div>
+</div>
+
+<div class="modal" id="modal"><div class="modal-box"><h2 id="resultTitle">Luta finalizada</h2><p id="resultText"></p><button class="primary" onclick="closeModal()">FECHAR</button></div></div>
+
+<script>
+let state={scoreA:0,scoreB:0,vanA:0,vanB:0,penA:0,penB:0,time:300,initial:300,running:false,history:[]};
+let interval=null;
+
+function fmt(s){let m=Math.floor(s/60),sec=s%60;return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')}
+function render(){
+  ['A','B'].forEach(x=>{
+    document.getElementById('score'+x).textContent=state['score'+x];
+    document.getElementById('van'+x).textContent=state['van'+x];
+    document.getElementById('pen'+x).textContent=state['pen'+x];
+    document.getElementById('tvScore'+x).textContent=state['score'+x];
+    document.getElementById('tvAdv'+x).textContent=state['van'+x];
+    document.getElementById('tvPen'+x).textContent=state['pen'+x];
+  });
+  document.getElementById('timer').textContent=fmt(state.time);
+  document.getElementById('tvTimer').textContent=fmt(state.time);
+  let statusText=state.running?'LUTA EM ANDAMENTO':(state.time===0?'TEMPO ENCERRADO':'PAUSADO');
+  document.getElementById('status').textContent=statusText;
+  document.getElementById('tvStatus').textContent=statusText;
+  document.getElementById('startBtn').textContent=state.running?'Ⅱ PAUSAR':'▶ INICIAR';
+  document.getElementById('tvNameA').textContent=document.getElementById('displayA').textContent;
+  document.getElementById('tvNameB').textContent=document.getElementById('displayB').textContent;
+}
+function applySetup(){
+  resetMatch(false);
+}
+function toggleTimer(){
+  if(state.time===0)return;
+  state.running=!state.running;
+  if(state.running){
+    interval=setInterval(()=>{if(state.time>0){state.time--;render()}else{clearInterval(interval);state.running=false;render();finishMatch()}},1000);
+  }else clearInterval(interval);
+  render();
+}
+function pushHistory(fn){
+  state.history.push(JSON.stringify({scoreA:state.scoreA,scoreB:state.scoreB,vanA:state.vanA,vanB:state.vanB,penA:state.penA,penB:state.penB,time:state.time}));
+  if(state.history.length>50)state.history.shift();
+  fn(); render();
+}
+function addPoints(x,n,label){pushHistory(()=>{state['score'+x]+=n;log((x==='A'?'ATLETA A':'ATLETA B')+' +'+n+' — '+label)})}
+function addAdv(x){pushHistory(()=>{state['van'+x]++;log((x==='A'?'ATLETA A':'ATLETA B')+' +1 VANTAGEM')})}
+function addPen(x){pushHistory(()=>{state['pen'+x]++;log((x==='A'?'ATLETA A':'ATLETA B')+' +1 PENALIDADE')})}
+function log(t){let d=document.createElement('div');d.textContent=fmt(state.time)+' — '+t;document.getElementById('log').prepend(d)}
+function undo(){
+  if(!state.history.length)return;
+  let old=JSON.parse(state.history.pop());Object.assign(state,old);render();log('↩ Última ação desfeita');
+}
+function resetMatch(show=true){
+  clearInterval(interval);state.running=false;state.scoreA=state.scoreB=state.vanA=state.vanB=state.penA=state.penB=0;state.time=state.initial=Number(document.getElementById('duration').value);state.history=[];document.getElementById('log').innerHTML='<div>🔄 Nova luta preparada.</div>';render();
+}
+function finishMatch(){
+  clearInterval(interval);state.running=false;render();
+  let a=state.scoreA,b=state.scoreB;let winner=a>b?'ATLETA A':b>a?'ATLETA B':'EMPATE';
+  document.getElementById('resultTitle').textContent='🏆 LUTA FINALIZADA';
+  document.getElementById('resultText').textContent=winner==='EMPATE'?'Resultado: empate.':winner+' venceu! Placar '+a+' x '+b+'.';
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(){document.getElementById('modal').style.display='none'}
+function openTV(){
+  document.getElementById('tv').style.display='block';
+  // Força tela cheia para HDMI
+  if(document.documentElement.requestFullscreen){
+    document.documentElement.requestFullscreen().catch(()=>{});
+  }
+  render();
+}
+function closeTV(){
+  document.getElementById('tv').style.display='none';
+  if(document.fullscreenElement){
+    document.exitFullscreen().catch(()=>{});
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();toggleTimer()}
+  if(e.key==='Escape')closeTV();
+});
+render();
+</script>
+</body>
+</html>
